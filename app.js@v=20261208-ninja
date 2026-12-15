@@ -1,12 +1,12 @@
 "use strict";
-const checkoutParams=['utm_source','utm_medium','utm_campaign','utm_content','utm_term','xcod','sck','src'];
+const checkoutParams=['utm_source','utm_medium','utm_campaign','utm_content','utm_term'];
 const campaign=new URLSearchParams(location.search);
 document.querySelectorAll('a[data-plan]').forEach(link=>{
  const target=new URL(link.href);
  if(target.protocol!=='https:'||target.hostname!=='pay.cakto.com.br')return;
  checkoutParams.forEach(key=>{const value=campaign.get(key);if(value)target.searchParams.set(key,value);});
  link.href=target.href;
- link.addEventListener('click',()=>{if(window.NinjaTrack&&!window.NinjaTrack.dnt)return;/* Ninja Track já manda o InitiateCheckout (08/12/2026) */if(typeof window.fbq==='function')window.fbq('track','InitiateCheckout',{content_name:'Atlas Visual de Ecografía Veterinaria — '+link.dataset.plan,currency:'USD',value:link.dataset.plan==='Complete'?12.90:7.90});});
+ link.addEventListener('click',()=>{if(typeof window.fbq==='function')window.fbq('track','InitiateCheckout',{content_name:'Atlas Visual de Ecografía Veterinaria — '+link.dataset.plan,currency:'USD',value:link.dataset.plan==='Complete'?12.90:7.90});});
 });
 // Reference layout: three continuously scrolling preview tracks.
 const sampleLinks=[...document.querySelectorAll('.site-sample')];
