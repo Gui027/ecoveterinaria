@@ -1,0 +1,48 @@
+"use strict";
+const checkoutParams=['utm_source','utm_medium','utm_campaign','utm_content','utm_term','xcod','sck','src'];
+const campaign=new URLSearchParams(location.search);
+document.querySelectorAll('a[data-plan]').forEach(link=>{
+ const target=new URL(link.href);
+ if(target.protocol!=='https:'||target.hostname!=='pay.hotmart.com')return;
+ checkoutParams.forEach(key=>{const value=campaign.get(key);if(value)target.searchParams.set(key,value);});
+ link.href=target.href;
+ link.addEventListener('click',()=>{if(window.NinjaTrack&&!window.NinjaTrack.dnt)return;/* Ninja Track já manda o InitiateCheckout (08/12/2026) */if(typeof window.fbq==='function')window.fbq('track','InitiateCheckout',{content_name:'Atlas Visual de Ecografía Veterinaria — '+link.dataset.plan,currency:'USD',value:link.dataset.plan==='Complete'?12.90:7.90});});
+});
+// Reference layout: three continuously scrolling preview tracks.
+const sampleLinks=[...document.querySelectorAll('.site-sample')];
+const sampleViewer=document.getElementById('sample-viewer');
+const sampleImage=document.getElementById('sample-viewer-image');
+let currentSample=0;let sampleTrigger;
+function showSample(index){
+ currentSample=(index+sampleLinks.length)%sampleLinks.length;
+ const link=sampleLinks[currentSample];
+ document.getElementById('sample-viewer-title').textContent=link.querySelector('h3').textContent+' · '+String(currentSample+1).padStart(2,'0')+' / 20';
+ sampleImage.src=link.querySelector('img').src;sampleImage.alt=link.querySelector('img').alt;
+ document.getElementById('sample-original').href=link.href;
+ document.querySelector('.sample-viewer-stage').scrollTop=0;
+}
+sampleLinks.forEach((link,index)=>link.addEventListener('click',event=>{if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();sampleTrigger=link;showSample(index);sampleViewer.showModal();}));
+document.getElementById('close-sample-viewer').addEventListener('click',()=>{sampleViewer.close();sampleTrigger?.focus();});
+document.getElementById('sample-prev').addEventListener('click',()=>showSample(currentSample-1));
+document.getElementById('sample-next').addEventListener('click',()=>showSample(currentSample+1));
+sampleViewer.addEventListener('keydown',event=>{if(event.key==='ArrowRight'){event.preventDefault();showSample(currentSample+1);}if(event.key==='ArrowLeft'){event.preventDefault();showSample(currentSample-1);}});
+
+// Duplicate each complete track once for a seamless CSS loop. Clones share the same viewer.
+document.querySelectorAll('.auto-preview-track').forEach(track=>{
+ const originals=[...track.children];
+ originals.forEach(card=>{
+  const duplicate=card.cloneNode(true);
+  duplicate.classList.remove('site-sample');
+  duplicate.classList.add('preview-duplicate');
+  duplicate.setAttribute('aria-hidden','true');
+  duplicate.setAttribute('tabindex','-1');
+  duplicate.addEventListener('click',event=>{
+   if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+   event.preventDefault();
+   const index=sampleLinks.findIndex(link=>link.dataset.sample===duplicate.dataset.sample);
+   if(index<0)return;
+   sampleTrigger=sampleLinks[index];showSample(index);sampleViewer.showModal();
+  });
+  track.appendChild(duplicate);
+ });
+});
